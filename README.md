@@ -55,6 +55,17 @@ Laravel CLI は PC 全体にはインストールせず、このリポジトリ�
 ./bin/laravel dev            # サーバー・キュー・Vite をまとめて起動
 ```
 
+### direnv で `laravel` だけで呼ぶ
+
+[direnv](https://direnv.net/) を使うと、このディレクトリに入っている間だけ `bin/` が PATH に入り、`./bin/laravel` を `laravel` と打てます。ディレクトリを出ると PATH は元に戻ります。設定は `.envrc`（`PATH_add bin` の1行）です。
+
+direnv 本体はリポジトリに含めていないので、各自の環境に入れます。Nix(home-manager) なら `programs.direnv.enable = true;` を設定します。入れたあと、最初の1回だけ許可が必要です。
+
+```shell
+direnv allow
+laravel --version
+```
+
 CLI がなくても、`go run . <command>`（例: `go run . migrate`）で同じアプリのコマンドを実行できます。
 
 ---
