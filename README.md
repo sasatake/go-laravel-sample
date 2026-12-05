@@ -41,6 +41,19 @@ docker compose down -v       # 停止してデータも削除
 
 `go test ./...` もこの PostgreSQL を使います（テスト用に `laravel_test_1` のようなデータベースが自動で作られます）。
 
+## Laravel CLI（プロジェクト内だけで使う）
+
+Laravel CLI は PC 全体にはインストールせず、このリポジトリの `bin/laravel` に置いて使います。`bin/` は `.gitignore` で Git 管理から外しています。公式インストーラと違い、`~/.laravel` やシェルの PATH、`~/.config/laravel-cli` には何も書き込みません。
+
+```shell
+./bin/laravel --version
+./bin/laravel route:list
+./bin/laravel migrate
+./bin/laravel dev            # サーバー・キュー・Vite をまとめて起動
+```
+
+CLI がなくても、`go run . <command>`（例: `go run . migrate`）で同じアプリのコマンドを実行できます。
+
 ---
 
 以下は公式スケルトンの README です。

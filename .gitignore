@@ -43,3 +43,6 @@ go.work.sum
 .env
 /storage/framework/air
 /storage/framework/air-queue
+
+# Project-local Laravel CLI (not tracked)
+/bin/
