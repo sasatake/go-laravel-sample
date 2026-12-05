@@ -32,3 +32,17 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Laravel Go (laravel/go v0.2.0 skeleton)
+/app
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
+.env
+/storage/framework/air
+/storage/framework/air-queue
+
+# Project-local Laravel CLI (not tracked)
+/bin/
