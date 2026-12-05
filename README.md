@@ -45,7 +45,16 @@ docker compose down -v       # 停止してデータも削除
 
 Laravel CLI は PC 全体にはインストールせず、このリポジトリの `bin/laravel` に置いて使います。`bin/` は `.gitignore` で Git 管理から外しています。公式インストーラと違い、`~/.laravel` やシェルの PATH、`~/.config/laravel-cli` には何も書き込みません。
 
-`bin/laravel` は `scripts/install-laravel-cli.sh` で入れます。公式インストーラと同じリリースのバイナリを GitHub から取得し、スクリプトに書いたチェックサム（SHA-256）で検証してから `bin/` に置きます。対応しているのは macOS（arm64 / x86_64）と Linux（arm64 / x86_64）です。バージョンを上げるときは、スクリプト内の `VERSION` とチェックサムを更新します。
+`bin/laravel` は `scripts/install-laravel-cli.sh` で入れます。公式インストーラと同じリリースのバイナリを GitHub から取得し、スクリプトに書いたチェックサム（SHA-256）で検証してから `bin/` に置きます。対応しているのは macOS（arm64 / x86_64）と Linux（arm64 / x86_64）です。
+
+バージョンを上げるときは `--upgrade` を使います。最新版（またはバージョンを指定したもの）の `sha256.sum` をリリースから取得し、スクリプト内の `VERSION` とチェックサムを書き換えたうえで `bin/laravel` を入れ替えます。書き換えはスクリプトの差分として残るので、`git diff` で確認してからコミットしてください。
+
+```shell
+./scripts/install-laravel-cli.sh --upgrade         # 最新版にする
+./scripts/install-laravel-cli.sh --upgrade 0.6.0   # バージョンを指定する（下げることもできる）
+```
+
+チェックサムはバイナリと同じ GitHub のリリースから取るので、防げるのはダウンロードの破損や途中での差し替えまでです。リリースそのものが改ざんされた場合は見抜けません（公式インストーラも同じです）。
 
 ```shell
 ./scripts/install-laravel-cli.sh   # bin/laravel を入れる（同じバージョンが入っていれば何もしない）
