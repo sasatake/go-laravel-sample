@@ -16,9 +16,10 @@
 
 ## セットアップ（CLI を使わない場合）
 
-前提: Go 1.27 以上、Node.js LTS、PostgreSQL（`.env` の `DATABASE_URL` で接続先を指定）
+前提: Go 1.27 以上、Node.js LTS、Docker（Docker Compose）
 
 ```shell
+docker compose up -d --wait  # PostgreSQL を起動
 cp .env.example .env
 go run . key:generate      # APP_KEY を設定
 npm ci && npm run build    # フロントエンドのビルド（public/build）
@@ -27,6 +28,18 @@ go run . serve             # http://127.0.0.1:8000
 ```
 
 開発時のホットリロードは `npm run dev`（air と Vite Plus を同時起動）を使います。ヘルスチェックは `GET /up` です。
+
+### PostgreSQL（Docker Compose）
+
+`compose.yaml` で PostgreSQL 18 を起動します。`.env.example` の `DATABASE_URL=postgres://postgres@127.0.0.1/laravel` にそのまま接続できるように、ユーザー `postgres`・データベース `laravel`・パスワードなし（`trust` 認証）にしています。パスワードなしで接続できるため、ポートは `127.0.0.1:5432` にだけ公開しています。ローカル開発専用の設定です。
+
+```shell
+docker compose up -d --wait  # 起動（ヘルスチェックが通るまで待つ）
+docker compose down          # 停止（データは名前付きボリュームに残る）
+docker compose down -v       # 停止してデータも削除
+```
+
+`go test ./...` もこの PostgreSQL を使います（テスト用に `laravel_test_1` のようなデータベースが自動で作られます）。
 
 ---
 
