@@ -1,6 +1,13 @@
+# Image tags used by the services below. Keep every `image:` here so the
+# versions are visible at a glance. Dependabot updates these lines, since it
+# rewrites tags that follow `image:` and resolves the `<<:` merges below.
+x-images:
+    postgres: &postgres-image
+        image: postgres:18-alpine
+
 services:
     postgres:
-        image: postgres:18-alpine
+        <<: *postgres-image
         environment:
             POSTGRES_USER: postgres
             POSTGRES_DB: laravel
