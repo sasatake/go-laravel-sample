@@ -16,26 +16,15 @@ jobs:
     go:
         name: Go (vet, test)
         runs-on: ubuntu-latest
-        services:
-            postgres:
-                image: postgres:18-alpine
-                env:
-                    POSTGRES_USER: postgres
-                    POSTGRES_DB: laravel
-                    POSTGRES_HOST_AUTH_METHOD: trust
-                ports:
-                    - 5432:5432
-                options: >-
-                    --health-cmd "pg_isready -U postgres -d laravel"
-                    --health-interval 5s
-                    --health-timeout 5s
-                    --health-retries 10
         env:
             # Tests copy this database into laravel_test_N; without a .env file,
             # laraveltest fills in APP_KEY and the in-memory fallbacks itself.
             DATABASE_URL: postgres://postgres@127.0.0.1:5432/laravel
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            # Start PostgreSQL from compose.yaml so the image and its settings live in one place.
+            - name: Start PostgreSQL
+              run: docker compose up -d --wait postgres
             - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
               with:
                   go-version-file: go.mod
