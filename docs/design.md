@@ -39,7 +39,7 @@ Laravel Go（`go.laravel.com` v0.2.0）の機能をひととおり使うため�
 
 ## データモデル
 
-テーブルの一覧と各テーブルの列は [data-model.md](data-model.md) にまとめています。
+テーブルの一覧と各テーブルの列は [model.md](model.md) にまとめています。
 
 ## 実装の計画
 
