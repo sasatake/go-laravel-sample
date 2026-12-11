@@ -1,0 +1,52 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    go:
+        name: Go (vet, test)
+        runs-on: ubuntu-latest
+        env:
+            # Tests copy this database into laravel_test_N; without a .env file,
+            # laraveltest fills in APP_KEY and the in-memory fallbacks itself.
+            DATABASE_URL: postgres://postgres@127.0.0.1:5432/laravel
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            # Start PostgreSQL from compose.yaml so the image and its settings live in one place.
+            - name: Start PostgreSQL
+              run: docker compose up -d --wait postgres
+            - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+              with:
+                  go-version-file: go.mod
+            - name: gofmt
+              run: |
+                  unformatted=$(gofmt -l $(git ls-files '*.go'))
+                  if [ -n "$unformatted" ]; then
+                      echo "Run gofmt -w on:" && echo "$unformatted"
+                      exit 1
+                  fi
+            - run: go vet ./...
+            - run: go test -race ./...
+
+    frontend:
+        name: Frontend (check, build)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - run: npm run check
+            - run: npm run build
