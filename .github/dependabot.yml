@@ -26,6 +26,11 @@ updates:
       groups:
           npm-minor-and-patch:
               update-types: [minor, patch]
+      ignore:
+          # Keep @types/node on the oldest Node major in package.json's engines
+          # (22), so the types never offer APIs that runtime lacks.
+          - dependency-name: '@types/node'
+            update-types: [version-update:semver-major]
 
     - package-ecosystem: github-actions
       directory: /
