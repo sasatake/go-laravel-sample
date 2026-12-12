@@ -41,6 +41,12 @@ docker compose down -v       # 停止してデータも削除
 
 `go test ./...` もこの PostgreSQL を使います（テスト用に `laravel_test_1` のようなデータベースが自動で作られます）。
 
+### DB の中身を見る（pgweb）
+
+`docker compose up -d` を実行すると、PostgreSQL と一緒に [pgweb](https://github.com/sosedoff/pgweb) も起動します。ブラウザで http://127.0.0.1:8081 を開くと、テーブルの一覧と中身、SQL の実行結果を確認できます。PostgreSQL と同じく、ポートは `127.0.0.1` にだけ公開しています。
+
+ターミナルで見るときは、`docker compose exec postgres psql -U postgres -d laravel` で psql に入れます。
+
 ## Laravel CLI（プロジェクト内だけで使う）
 
 Laravel CLI は PC 全体にはインストールせず、このリポジトリの `bin/laravel` に置いて使います。`bin/` は `.gitignore` で Git 管理から外しています。公式インストーラと違い、`~/.laravel` やシェルの PATH、`~/.config/laravel-cli` には何も書き込みません。
