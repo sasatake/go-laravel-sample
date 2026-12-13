@@ -40,7 +40,15 @@ func TestUsersCannotLogInWithTheWrongPassword(t *testing.T) {
 	user := client.Create(factories.User)
 
 	client.Post("/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).
-		AssertInvalid("email").
+		AssertInvalidMessage("email", "メールアドレスまたはパスワードが正しくありません。").
+		AssertGuest()
+}
+
+func TestUnknownEmailsGetTheSameLoginError(t *testing.T) {
+	client := tests.New(t)
+
+	client.Post("/login", url.Values{"email": {"nobody@example.com"}, "password": {"password"}}).
+		AssertInvalidMessage("email", "メールアドレスまたはパスワードが正しくありません。").
 		AssertGuest()
 }
 

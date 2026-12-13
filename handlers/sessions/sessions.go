@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+
+	"app/models"
 )
 
 type Login struct {
@@ -46,9 +48,17 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
+	user, err := auth.Validate[models.User](r, form.Email, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if user == nil {
 		_ = rate.Hit(r, key, limit)
 
+		return web.Invalid("email", "メールアドレスまたはパスワードが正しくありません。")
+	}
+
+	if err := auth.Login(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
 
