@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/rules"
 )
 
 type ForgotPassword struct {
@@ -15,7 +16,7 @@ type ForgotPassword struct {
 }
 
 func (f *ForgotPassword) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Email, rule.Required, rule.Email))
+	return validation.For(f, rule.Field(&f.Email, rules.Required, rules.Email).Label("メールアドレス"))
 }
 
 func Create(r *web.Request) *web.Response {

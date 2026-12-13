@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"net/url"
+	"strings"
 	"testing"
 
 	"go.laravel.com/auth"
@@ -51,10 +52,28 @@ func TestRegistrationRejectsInvalidInput(t *testing.T) {
 		"name":                  {""},
 		"email":                 {existing.Email},
 		"password":              {"short"},
-		"password_confirmation": {"different"},
-	}).AssertInvalid("name", "email", "password").AssertGuest()
+		"password_confirmation": {"short"},
+	}).
+		AssertInvalidMessage("name", "名前を入力してください。").
+		AssertInvalidMessage("email", "このメールアドレスはすでに登録されています。").
+		AssertInvalidMessage("password", "パスワードは8文字以上で入力してください。").
+		AssertGuest()
 
 	client.AssertDatabaseCount("users", 1)
+}
+
+func TestRegistrationMessagesAreInJapanese(t *testing.T) {
+	client := tests.New(t)
+
+	client.Post("/register", url.Values{
+		"name":                  {strings.Repeat("あ", 256)},
+		"email":                 {"not-an-email"},
+		"password":              {"totonotta"},
+		"password_confirmation": {"different"},
+	}).
+		AssertInvalidMessage("name", "名前は255文字以内で入力してください。").
+		AssertInvalidMessage("email", "メールアドレスの形式が正しくありません。").
+		AssertInvalidMessage("password", "パスワードが確認用の入力と一致しません。")
 }
 
 func TestRegisteredPasswordsAreHashed(t *testing.T) {

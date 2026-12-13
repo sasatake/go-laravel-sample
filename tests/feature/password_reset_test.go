@@ -43,6 +43,13 @@ func TestResetLinkRequestsDoNotRevealUnknownEmails(t *testing.T) {
 	emails.AssertNothingSent()
 }
 
+func TestResetLinkRequestsNeedAValidEmail(t *testing.T) {
+	client := tests.New(t)
+
+	client.Post("/forgot-password", url.Values{"email": {"not-an-email"}}).
+		AssertInvalidMessage("email", "メールアドレスの形式が正しくありません。")
+}
+
 func TestUsersCanResetTheirPassword(t *testing.T) {
 	client := tests.New(t)
 	emails := mailtest.New(client)
@@ -85,7 +92,7 @@ func TestPasswordsCannotBeResetWithAnInvalidToken(t *testing.T) {
 		"email":                 {user.Email},
 		"password":              {"new-password"},
 		"password_confirmation": {"new-password"},
-	}).AssertInvalid("email")
+	}).AssertInvalidMessage("email", "このパスワード再設定用のリンクは無効か、有効期限が切れています。")
 
 	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertAuthenticatedAs(&user)
 }

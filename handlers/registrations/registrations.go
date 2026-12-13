@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/rules"
 )
 
 type SignUp struct {
@@ -20,9 +21,11 @@ type SignUp struct {
 
 func (f *SignUp) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]()),
-		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
+		rule.Field(&f.Name, rules.Required, rules.MaxLength(255)).Label("名前"),
+		rule.Field(&f.Email, rules.Required, rules.Email, rules.MaxLength(255), rules.Unique[models.User]()).
+			Label("メールアドレス"),
+		rule.Field(&f.Password, rules.Required, rules.MinLength(8), rules.Password, rules.Confirmed).
+			Label("パスワード"),
 	)
 }
 

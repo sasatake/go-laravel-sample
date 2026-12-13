@@ -1,14 +1,16 @@
 package passwordresets
 
 import (
+	"errors"
+
 	"go.laravel.com/auth"
-	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/rules"
 )
 
 type NewPassword struct {
@@ -19,9 +21,10 @@ type NewPassword struct {
 
 func (f *NewPassword) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Token, rule.Required),
-		rule.Field(&f.Email, rule.Required, rule.Email),
-		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
+		rule.Field(&f.Token, rules.Required).Label("再設定用のトークン"),
+		rule.Field(&f.Email, rules.Required, rules.Email).Label("メールアドレス"),
+		rule.Field(&f.Password, rules.Required, rules.MinLength(8), rules.Password, rules.Confirmed).
+			Label("新しいパスワード"),
 	)
 }
 
@@ -45,7 +48,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password); err != nil {
+	_, err = auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password)
+	if _, ok := errors.AsType[*web.InputError](err); ok {
+		return web.Invalid("email", "このパスワード再設定用のリンクは無効か、有効期限が切れています。")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 

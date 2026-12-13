@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/rules"
 )
 
 type Login struct {
@@ -22,8 +23,8 @@ type Login struct {
 
 func (f *Login) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email),
-		rule.Field(&f.Password, rule.Required),
+		rule.Field(&f.Email, rules.Required, rules.Email).Label("メールアドレス"),
+		rule.Field(&f.Password, rules.Required).Label("パスワード"),
 	)
 }
 

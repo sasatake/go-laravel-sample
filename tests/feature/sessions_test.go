@@ -65,6 +65,14 @@ func TestLoginIsThrottledAfterFiveFailedAttempts(t *testing.T) {
 		AssertGuest()
 }
 
+func TestLoginRequiresAnEmailAndPassword(t *testing.T) {
+	client := tests.New(t)
+
+	client.Post("/login", url.Values{"email": {""}, "password": {""}}).
+		AssertInvalidMessage("email", "メールアドレスを入力してください。").
+		AssertInvalidMessage("password", "パスワードを入力してください。")
+}
+
 func TestUsersCanLogOut(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
