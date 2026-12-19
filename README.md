@@ -4,7 +4,7 @@
 
 ## 取り込み元
 
-公式スケルトン [laravel/go](https://github.com/laravel/go) のタグ `v0.2.0`（コミット `c4f6c763d9d013675c29e98d889e62d1be1d26ab`）をそのまま取り込んでいます。フレームワーク本体は `go.laravel.com v0.2.0` です。
+公式スケルトン [laravel/go](https://github.com/laravel/go) のタグ `v0.2.0`（コミット `c4f6c763d9d013675c29e98d889e62d1be1d26ab`）を取り込んで始めました。フレームワーク本体は、その後 `go.laravel.com v0.4.0` に上げています。`.agents/skills` も、スケルトンのタグ `v0.4.0` のものに合わせています。
 
 公式の Laravel CLI（`curl -fsSL https://laravel.com/install.sh | sh` → `laravel new <name> --go`）は使っていません。開発環境を Nix(home-manager) で管理しており、`~/.laravel` やシェルの PATH 設定を変更しない方針のためです。
 
