@@ -2,13 +2,17 @@ package models
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/mail"
+	"go.laravel.com/model"
 )
 
 type User struct {
+	model.Model
+
 	ID              int64      `json:"id"`
 	Name            string     `json:"name"`
 	Email           string     `json:"email"`
@@ -20,8 +24,34 @@ type User struct {
 	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
+var _ auth.MustVerifyEmail = User{}
+
 func CurrentUser(ctx context.Context) *User {
 	return auth.User[User](ctx)
+}
+
+func (u User) AuthIdentifier() string {
+	return strconv.FormatInt(u.ID, 10)
+}
+
+func (u User) AuthPassword() string {
+	return u.Password
+}
+
+func (u User) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+
+	return *u.RememberToken
+}
+
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+
+func (u User) EmailForVerification() string {
+	return u.Email
 }
 
 func (u User) MailAddress() mail.Address {
