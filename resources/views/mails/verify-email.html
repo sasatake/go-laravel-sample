@@ -1,0 +1,11 @@
+{{template "mails.base" .}}
+
+{{define "content"}}
+<h1>メールアドレスの確認</h1>
+<p>{{.Name}} 様</p>
+<p>{{config.App.Name}} にご登録いただき、ありがとうございます。下のボタンから、メールアドレスの確認を完了してください。</p>
+{{template "mail::button" (dict "Label" "メールアドレスを確認する" "URL" .URL)}}
+<p>このリンクの有効期限は {{.Minutes}} 分です。お心当たりのない場合は、このメールを破棄してください。</p>
+{{end}}
+
+{{define "subcopy"}}{{template "mails.link-subcopy" .URL}}{{end}}

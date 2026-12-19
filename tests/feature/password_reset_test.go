@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"go.laravel.com/auth"
 	"go.laravel.com/mailtest"
 
 	"app/database/factories"
+	"app/mails"
 	"app/tests"
 )
 
@@ -29,7 +29,21 @@ func TestUsersCanRequestAResetLink(t *testing.T) {
 		AssertRedirect("/forgot-password").
 		AssertFlash("status", resetLinkSent)
 
-	emails.AssertQueuedTimes[auth.ResetPasswordEmail](1)
+	emails.AssertQueuedTimes[mails.ResetPassword](1)
+}
+
+func TestTheResetEmailIsInJapanese(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	user := client.Create(factories.User)
+
+	client.Post("/forgot-password", url.Values{"email": {user.Email}})
+
+	sent := emails.Queued[mails.ResetPassword]()
+	if len(sent) != 1 {
+		t.Fatalf("queued %d reset emails, want one", len(sent))
+	}
+	assertJapaneseLinkEmail(t, sent[0].Email, "パスワードの再設定", user.Name+" 様", "パスワードを再設定する", sent[0].Mailable.URL)
 }
 
 func TestResetLinkRequestsDoNotRevealUnknownEmails(t *testing.T) {
@@ -100,7 +114,7 @@ func TestPasswordsCannotBeResetWithAnInvalidToken(t *testing.T) {
 func resetToken(t *testing.T, emails *mailtest.Fake) string {
 	t.Helper()
 
-	sent := emails.Queued[auth.ResetPasswordEmail]()
+	sent := emails.Queued[mails.ResetPassword]()
 	if len(sent) != 1 {
 		t.Fatalf("queued %d reset emails, want one", len(sent))
 	}

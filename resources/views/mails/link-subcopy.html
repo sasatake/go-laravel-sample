@@ -1,0 +1,3 @@
+{{template "mail::subcopy" (render "mails.link-subcopy-text" .)}}
+
+{{define "mails.link-subcopy-text"}}ボタンが押せない場合は、次の URL をブラウザに貼り付けてください: <a href="{{.}}">{{.}}</a>{{end}}

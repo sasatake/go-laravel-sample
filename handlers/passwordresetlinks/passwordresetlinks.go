@@ -1,12 +1,16 @@
 package passwordresetlinks
 
 import (
+	"context"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
+	"go.laravel.com/mail"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/mails"
 	"app/models"
 	"app/rules"
 )
@@ -29,7 +33,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.SendResetLink[models.User](r, form.Email); err != nil {
+	err = auth.SendResetLinkWith(r, form.Email, func(ctx context.Context, user *models.User, link string) error {
+		return mail.To(user).Queue(ctx, mails.ResetPassword{Name: user.Name, URL: link})
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 

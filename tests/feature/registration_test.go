@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/mail"
 	"go.laravel.com/mailtest"
 	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/mails"
 	"app/models"
 	"app/tests"
 )
@@ -39,8 +39,8 @@ func TestNewUsersCanRegister(t *testing.T) {
 		"email_verified_at": nil,
 		"is_admin":          false,
 	})
-	emails.AssertQueued(func(m auth.VerificationEmail, email mail.QueuedEmail) bool {
-		return email.HasTo("taro@example.com")
+	emails.AssertQueued(func(m mails.VerifyEmail, email mail.QueuedEmail) bool {
+		return email.HasTo("taro@example.com") && m.Name == "Sauna Taro"
 	})
 }
 

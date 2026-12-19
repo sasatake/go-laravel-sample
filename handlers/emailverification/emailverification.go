@@ -1,10 +1,14 @@
 package emailverification
 
 import (
+	"context"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
+	"go.laravel.com/mail"
 	"go.laravel.com/web"
 
+	"app/mails"
 	"app/models"
 )
 
@@ -23,7 +27,10 @@ func Store(r *web.Request) *web.Response {
 		return auth.RedirectIntendedRoute("dashboard")
 	}
 
-	if err := auth.SendVerificationLink(r, user); err != nil {
+	err := auth.SendVerificationLinkWith(r, user, func(ctx context.Context, user *models.User, link string) error {
+		return mail.To(user).Queue(ctx, mails.VerifyEmail{Name: user.Name, URL: link})
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 

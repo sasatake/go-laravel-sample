@@ -1,14 +1,18 @@
 package registrations
 
 import (
+	"context"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/mails"
 	"app/models"
 	"app/rules"
 )
@@ -53,7 +57,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.SendVerificationLink(r, &user); err != nil {
+	err = auth.SendVerificationLinkWith(r, &user, func(ctx context.Context, user *models.User, link string) error {
+		return mail.To(user).Queue(ctx, mails.VerifyEmail{Name: user.Name, URL: link})
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
