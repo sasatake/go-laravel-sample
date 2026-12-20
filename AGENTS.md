@@ -34,6 +34,15 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
 
+## Implementation Plan & Issues
+
+The implementation plan in `docs/design.md` is tracked as GitHub issues: one issue per stage (labeled `実装計画`), listed in the parent issue "実装計画（全体）" (#23). Design decisions stay in `docs/design.md` and `docs/model.md`; detailed plans and their history live in the issues.
+
+- Implement each stage by following its issue's plan, and reference the issue in the PR description (`Closes #N` or `Refs #N`).
+- When starting a stage, add any missing details to the plan as a comment on its issue.
+- When the plan changes during implementation, comment on the issue with what changed and why.
+- When the implementation is finished, comment on the issue with any concerns, remaining issues, and remaining tasks. Open a new issue for each remaining task that should be handled on its own, and add it to the parent issue's task list.
+
 ## Skills
 
 Load the relevant skill under `.agents/skills/` when working on these areas:
