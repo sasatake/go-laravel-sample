@@ -28,11 +28,11 @@
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
     },
     "devDependencies": {
-        "@types/node": "^22.20.7",
+        "@types/node": "^22.20.8",
         "@vgpu/wgsl": "^0.6.0",
         "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^3.2.0",
-        "vite-plus": "1.9.0"
+        "vite-plus": "1.10.0"
     },
     "overrides": {
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
