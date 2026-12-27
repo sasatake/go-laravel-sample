@@ -10,8 +10,12 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	adminfacilities "app/handlers/admin/facilities"
+	"app/handlers/admin/saunarooms"
+	"app/handlers/admin/waterbaths"
 	"app/handlers/dashboard"
 	"app/handlers/emailverification"
+	"app/handlers/facilities"
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
 	"app/handlers/registrations"
@@ -22,6 +26,8 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
+
+	route.Singleton("facility", routing.Singleton{Show: facilities.Show})
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/register", registrations.Create).Name("register").
@@ -56,6 +62,28 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Middleware(auth.RequireVerifiedEmail{}).Group(func(route *routing.Router) {
 			route.Get("/dashboard", dashboard.Show).Name("dashboard").
 				WithHead(head.Head{Title: "マイページ"})
+
+			admin := route.Prefix("/admin").Name("admin.").WithHead(head.Head{Robots: "noindex, nofollow"})
+			admin.Singleton("facility", routing.Singleton{
+				Edit:   adminfacilities.Edit,
+				Update: adminfacilities.Update,
+			})
+			admin.Resource("sauna-rooms", routing.Resource{
+				Index:   saunarooms.Index,
+				Create:  saunarooms.Create,
+				Store:   saunarooms.Store,
+				Edit:    saunarooms.Edit,
+				Update:  saunarooms.Update,
+				Destroy: saunarooms.Destroy,
+			})
+			admin.Resource("water-baths", routing.Resource{
+				Index:   waterbaths.Index,
+				Create:  waterbaths.Create,
+				Store:   waterbaths.Store,
+				Edit:    waterbaths.Edit,
+				Update:  waterbaths.Update,
+				Destroy: waterbaths.Destroy,
+			})
 		})
 	})
 
