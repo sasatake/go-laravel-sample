@@ -15,9 +15,14 @@ export default function AppLayout({ title, children }: Props) {
         <div className="min-h-screen bg-[#fdfdfc] text-[#1b1b18]">
             <nav className="border-b border-[#e3e3e0] bg-white">
                 <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
-                    <Link href="/dashboard" className="font-semibold">
-                        {name}
-                    </Link>
+                    <div className="flex items-center gap-6">
+                        <Link href={auth.user ? '/dashboard' : '/'} className="font-semibold">
+                            {name}
+                        </Link>
+                        <Link href="/facility" className="text-sm text-[#706f6c] hover:text-[#1b1b18]">
+                            施設
+                        </Link>
+                    </div>
                     {auth.user && (
                         <div className="flex items-center gap-4 text-sm">
                             <span className="text-[#706f6c]">{auth.user.name}</span>
